@@ -142,6 +142,87 @@ const chapters = [
   { title:"第三章：夜、壓力", steps: elevatorSteps.slice(0,13) },
   { title:"第四章：長走廊", steps: elevatorSteps.slice(13) }
 ];
+
+// Fuller chapter beats: each chapter keeps its own beginning, investigation,
+// and cliffhanger instead of jumping straight to the scare.
+chapters[0].steps.splice(2,0,
+  {map:"dorm",speaker:"旁白",text:"一開始只是小額兼職。幾百元真的回來了，他才相信自己找到機會。",x:205,y:198,dir:"down",dur:5600,effect:"rain"},
+  {map:"dorm",speaker:"旁白",text:"後來是保證金、帳戶凍結、最後期限。每一句都像真的，每一句都在催他。",x:205,y:198,dir:"down",dur:6000,effect:"rain"},
+  {map:"dorm",speaker:"房東訊息",text:"租約到期日不變，月底前請整理房間。",x:225,y:194,dir:"right",dur:4800,effect:"phoneGlow"}
+);
+chapters[0].steps.splice(7,0,
+  {map:"dorm",speaker:"旁白",text:"手機滑下床，滾進床底。他幾乎整個人探進灰塵裡，才把手機勾回來。",x:250,y:202,dir:"down",dur:5600,effect:"rain"},
+  {map:"dorm",speaker:"煒",text:"夜班、巡查、門禁、異常紀錄……至少工作內容寫得很清楚。",x:275,y:196,dir:"right",dur:5400,effect:"phoneGlow"}
+);
+chapters[0].steps.splice(11,0,
+  {map:"dorm",speaker:"旁白",text:"詐騙對話和轉帳紀錄他沒有刪。那是證據，也是他不敢面對的東西。",x:300,y:196,dir:"down",dur:5800,effect:"pack"},
+  {map:"dorm",speaker:"旁白",text:"身分證、存摺、折角的履歷表。銀行申訴收據揉成一團，又被他攤開收好。",x:315,y:196,dir:"right",dur:5800,effect:"pack"}
+);
+
+chapters[1].steps.splice(0,0,
+  {map:"lobby",speaker:"旁白",text:"早上八點三十七分，煒站在德安大樓門口。地址他已經確認六次。",x:170,y:198,dir:"right",dur:5600,effect:"rain"},
+  {map:"lobby",speaker:"煒",text:"只是面試。沒有保證金，也沒有叫我先匯款。",x:205,y:198,dir:"right",dur:5000,effect:"warm"},
+  {map:"lobby",speaker:"面試者",text:"薪資照人力銀行的條件走，不需要先付任何費用。",x:285,y:196,dir:"right",dur:5400,effect:"warm",npc:{x:355,y:196,dir:"left"}},
+  {map:"lobby",speaker:"煒",text:"值班時間、發薪日、請假流程……我想先問清楚。",x:285,y:196,dir:"right",dur:5200,effect:"warm",npc:{x:355,y:196,dir:"left"}},
+  {map:"guard",speaker:"主管",text:"有狀況先記錄，不要自己判斷。尤其是四樓。",x:190,y:192,dir:"right",dur:5400,effect:"warm",npc:{x:270,y:192,dir:"left"}},
+  {map:"guard",speaker:"煒",text:"四樓怎麼了？房號呢？",x:215,y:192,dir:"right",dur:4400,effect:"warm",npc:{x:285,y:192,dir:"left"}},
+  {map:"guard",speaker:"主管",text:"資料上有。",x:215,y:192,dir:"right",dur:4200,effect:"warm",npc:{x:285,y:192,dir:"left"}}
+);
+chapters[1].steps.splice(9,0,
+  {map:"elevator",speaker:"旁白",text:"前輩先帶他搭到十樓，再逐層往下。電梯每到一層，提示音都清楚得像有人等在門外。",x:205,y:198,dir:"right",dur:6400,effect:"ride",npc:{x:275,y:198,dir:"right"}},
+  {map:"corridor",normal:true,speaker:"前輩",text:"每層都拍一張。真的迷路了，也有東西可以對。",x:175,y:198,dir:"right",dur:5400,effect:"tour",npc:{x:240,y:198,dir:"left"}},
+  {map:"corridor",normal:true,speaker:"旁白",text:"正常樓層有公告欄、鞋櫃、盆栽，還有住戶煮飯的味道。",x:205,y:198,dir:"right",dur:5400,effect:"tour",npc:{x:270,y:198,dir:"right"}}
+);
+chapters[1].steps.splice(15,0,
+  {map:"corridor",normal:true,speaker:"煒",text:"我剛才明明跟在後面。走廊沒有那麼長才對。",x:245,y:198,dir:"right",dur:5000,effect:"missing"},
+  {map:"guard",speaker:"煒",text:"你剛才去哪裡了？",x:205,y:192,dir:"right",dur:4200,effect:"warm",npc:{x:285,y:192,dir:"left"}},
+  {map:"guard",speaker:"前輩",text:"吃飯。有些事，記在表上就好。",x:205,y:192,dir:"right",dur:4800,effect:"warm",npc:{x:285,y:192,dir:"left"}}
+);
+
+chapters[2].steps.splice(0,0,
+  {map:"dorm",speaker:"旁白",text:"第二夜前，煒把工作證、鑰匙、筆記本和手機重新排了一遍。",x:255,y:196,dir:"down",dur:5400,effect:"moved"},
+  {map:"dorm",speaker:"錄音",danger:true,text:"410……",x:255,y:196,dir:"down",dur:4600,effect:"message"},
+  {map:"dorm",speaker:"煒",text:"如果不去，就什麼都不用知道。可是房租不會等我。",x:285,y:196,dir:"right",dur:5400,effect:"pack"},
+  {map:"guard",speaker:"旁白",text:"警衛室裡只有通風設備的聲音。監視器時間比時鐘慢兩秒，四樓那一格最暗。",x:190,y:192,dir:"right",dur:6200,effect:"warm"},
+  {map:"guard",speaker:"煒",text:"先錄正常提示音。之後聽到什麼，才有東西可以比。",x:225,y:192,dir:"right",dur:5400,effect:"record"}
+);
+chapters[2].steps.splice(9,0,
+  {map:"guard",speaker:"旁白",text:"晚上十一點十四分，電梯畫面停頓。樓層數字從一樓跳到四樓。",x:255,y:192,dir:"right",dur:5800,effect:"chime"},
+  {map:"guard",speaker:"煒",text:"沒有上行聲，沒有腳步，門禁也沒有新增。誰按的四樓？",x:255,y:192,dir:"down",dur:5600,effect:"record"},
+  {map:"guard",speaker:"旁白",text:"提示音從監視器裡傳出來，尾音拖得很長，像卡在看不見的縫裡。",x:270,y:192,dir:"right",dur:5800,effect:"chime"}
+);
+
+chapters[3].steps.splice(1,0,
+  {map:"corridor",speaker:"旁白",text:"他先拍下走廊，再翻出第一天拍的正常四樓照片。公告欄、短廊、防火門，全都不見了。",x:150,y:198,dir:"right",dur:6800,effect:"long"},
+  {map:"corridor",speaker:"管理員的聲音",danger:true,text:"沿著走廊往前，把門牌一間一間核對。找到 4104，就開門確認。",x:175,y:198,dir:"right",dur:6400,effect:"phone"},
+  {map:"corridor",speaker:"煒",text:"我不會去四樓。要指示，就寫進值班紀錄。",x:175,y:198,dir:"down",dur:5400,effect:"phone"},
+  {map:"corridor",speaker:"旁白",text:"電梯旁的文件盒裡夾著整理表。4104 那欄被劃掉，旁邊寫著：門沒有開。不要照電話說的做。",x:205,y:198,dir:"right",dur:7000,effect:"long"},
+  {map:"corridor",speaker:"旁白",text:"有些門是舊木牌，有些裝著新電子鎖。走廊像把不同年份的房間硬接在一起。",x:240,y:198,dir:"right",dur:6200,effect:"long"}
+);
+chapters[3].steps.splice(9,0,
+  {map:"corridor",speaker:"旁白",danger:true,text:"鏡面裡沒有兩側房門，也沒有煒。只有一扇 4101，正對著電梯。",x:285,y:198,dir:"left",dur:6200,effect:"shadow"},
+  {map:"corridor",speaker:"管理員的聲音",danger:true,text:"煒，出來。",x:285,y:198,dir:"left",dur:4600,effect:"shadow"},
+  {map:"corridor",speaker:"旁白",danger:true,text:"4101 門內的人影抬起手，指向電梯。現實中的走廊，卻找不到那扇門。",x:310,y:198,dir:"right",dur:6400,effect:"shadow"}
+);
+
+chapters.push({
+  title:"第五章：4101套房",
+  steps:[
+    {map:"elevator",speaker:"旁白",text:"電梯門合上後，鏡中的人影仍站在 4101 門內，手指著煒。",x:240,y:198,dir:"up",dur:6000,effect:"breath"},
+    {map:"elevator",speaker:"煒",text:"地下一樓。拜託，這次正常一點。",x:240,y:198,dir:"up",dur:4800,effect:"press"},
+    {map:"elevator",speaker:"旁白",danger:true,text:"樓層從 11 往下退，又跳回 11。門自己打開，走廊還在。",x:240,y:198,dir:"up",dur:6000,effect:"wrongFloor"},
+    {map:"corridor",speaker:"旁白",text:"電梯正前方多了一扇門。門牌 4101，門縫透出暖黃色的光。",x:150,y:198,dir:"right",dur:6000,effect:"roomLight"},
+    {map:"corridor",speaker:"煒",text:"不去 4104。先確認這扇門，鏡頭不要離開身後。",x:190,y:198,dir:"right",dur:5600,effect:"long"},
+    {map:"room4101",speaker:"旁白",text:"4101 比走廊正常得多。玄關、客廳、矮櫃，都有清楚的邊界。",x:170,y:198,dir:"right",dur:6000,effect:"warm"},
+    {map:"room4101",speaker:"旁白",danger:true,text:"他回頭時，走廊不見了。門外只剩一面貼著淺色壁紙的牆。",x:170,y:198,dir:"left",dur:6200,effect:"shadow"},
+    {map:"room4101",speaker:"旁白",text:"矮櫃上有一把舊鑰匙。周圍剛擦過，唯獨鑰匙底下留著一小塊灰。",x:255,y:198,dir:"right",dur:6200,effect:"warm"},
+    {map:"room4101",speaker:"煒",text:"有人每月清理這間房。可是整理表上，根本沒有 4101 這一欄。",x:285,y:198,dir:"down",dur:6200,effect:"warm"},
+    {map:"room4101",speaker:"旁白",danger:true,text:"桌上的老式電話響起。來電顯示不是管理員。",x:310,y:198,dir:"right",dur:5600,effect:"roomPhone"},
+    {map:"room4101",speaker:"旁白",danger:true,text:"鈴聲停下的同一刻，牆後傳來電梯抵達的聲音。叮。",x:310,y:198,dir:"left",dur:6200,effect:"roomPhone"},
+    {map:"room4101",speaker:"煒",text:"……我到底該不該接？",x:310,y:198,dir:"down",dur:5600,effect:"roomPhone"}
+  ]
+});
+
 let chapterIndex = 0;
 let steps = chapters[0].steps;
 
@@ -312,6 +393,32 @@ function drawDorm(step,t){
   if(step.effect==="moved"){ rect(238,176,24,14,"#b8c7d6"); rect(270,184,18,8,"#8a714d"); }
   glow(96,118,110,"rgba(242,200,121,.75)",.14);
 }
+
+function drawLobby(step,t){
+  rect(0,0,480,270,"#05070d"); wallpaper(0,0,480,104,"#1a2438"); woodFloor(0,104,480,166);
+  rect(36,24,118,80,"#0a1626"); rect(36,24,118,5,P.metalDark); rect(92,24,4,80,P.metalDark);
+  for(let i=0;i<12;i++) line(44+((i*19+t/18)%100),30+((i*13)%58),40+((i*19+t/18)%100),42+((i*13)%58),"rgba(160,195,225,.30)");
+  text("德安大樓",240,34,"#c9c0a4",20);
+  rect(190,52,100,54,"#c9c0a4"); text("管理方公告",240,66,"#33291d",11); text("訪客登記",240,84,"#554631",9); text("夜間安靜",240,98,"#554631",9);
+  pictureFrame(330,22,44,58,.03,"#0d1828"); crack(420,10,8);
+  rect(58,166,150,18,"#3a2d24"); rect(70,184,12,42,"#241b16"); rect(184,184,12,42,"#241b16");
+  rect(318,150,104,64,"#26344a"); rect(330,162,80,8,"#8a714d"); text("面試",370,190,"#dbe7f5",12);
+  glow(240,118,150,"rgba(242,200,121,.7)",.12);
+}
+function drawRoom4101(step,t){
+  rect(0,0,480,270,P.ink); wallpaper(0,0,480,98,"#202638"); woodFloor(0,98,480,172);
+  rect(34,26,86,72,"#111827"); rect(40,32,74,60,"#26344a"); line(77,32,77,92,"#101827",3);
+  pictureFrame(164,20,46,58,-.04,"#0d1828"); pictureFrame(236,24,36,46,.05,"#101827"); crack(360,8,7);
+  rect(52,166,112,48,"#26344a"); rect(52,166,112,10,"#3d5878"); rect(66,180,34,20,"#c9c0a4");
+  rect(210,176,92,14,"#3a2d24"); rect(220,190,10,38,"#241b16"); rect(282,190,10,38,"#241b16");
+  rect(338,150,104,18,"#3a2d24"); rect(348,168,12,54,"#241b16"); rect(420,168,12,54,"#241b16");
+  // old key and phone on cabinet
+  ctx.strokeStyle="#c9a85c"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(366,142,7,0,Math.PI*2); ctx.stroke();
+  line(372,146,390,154,"#c9a85c",3); line(384,151,384,158,"#c9a85c",2);
+  rect(402,128,34,20,P.ink); rect(406,132,26,10,step.effect==="roomPhone"?"#d8e6f5":"#18324f");
+  if(step.effect==="roomPhone" && Math.sin(t/120)>0) text("鈴——",419,118,P.red,12);
+  glow(240,116,170,"rgba(242,200,121,.72)",.13);
+}
 function drawWei(x,y,dir,t,moving,senior=false){
   const bob=moving?Math.abs(Math.sin(t/95))*-2:Math.sin(t/650)*.7;
   const leg=moving?Math.sin(t/95)*5:0;
@@ -433,6 +540,8 @@ function frame(now){
   ctx.scale(zoom,zoom);
   ctx.translate(-Math.round(camera.x),-Math.round(camera.y));
   if(step.map==="dorm") drawDorm(step,now);
+  else if(step.map==="lobby") drawLobby(step,now);
+  else if(step.map==="room4101") drawRoom4101(step,now);
   else if(step.map==="guard") drawGuard(step,now,progress);
   else if(step.map==="elevator") drawElevator(step,now,progress);
   else drawCorridor(step,now,progress);
