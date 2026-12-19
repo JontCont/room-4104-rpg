@@ -8,39 +8,39 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; display: grid; place-items: center;
-    background: #05080f; color: #dbe7f5;
-    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #000; color: #fff;
+    font-family: ui-monospace, "Cascadia Mono", "Noto Sans TC", monospace;
     padding: 12px;
   }
-  .wrap { width: min(960px, 100%); }
+  .wrap { width: min(860px, 100%); }
   .title { display:flex; justify-content:space-between; align-items:end; gap:12px; margin: 0 2px 8px; }
   .title h1 { font-size: 18px; margin:0; letter-spacing:.08em; }
-  .title span { color:#7f96b5; font-size:12px; }
-  .stage { position:relative; border:1px solid #263b5c; background:#08101e; box-shadow:0 18px 50px rgba(0,0,0,.55); }
+  .title span { color:#aaa; font-size:12px; }
+  .stage { position:relative; border:4px solid #fff; background:#000; }
   canvas { display:block; width:100%; aspect-ratio:16/9; image-rendering:pixelated; cursor:pointer; }
   .subtitle {
-    position:absolute; left:4%; right:4%; bottom:4%; min-height:74px;
-    background:rgba(3,6,12,.86); border:1px solid rgba(126,158,199,.45);
-    padding:10px 14px 12px; pointer-events:none;
+    position:relative; min-height:118px; margin-top:10px;
+    background:#000; border:4px solid #fff;
+    padding:14px 18px 16px; cursor:pointer;
   }
-  .speaker { color:#9fc2e8; font-size:12px; letter-spacing:.18em; margin-bottom:4px; }
-  .speaker.danger { color:#ff7b72; }
-  .text { font-size:clamp(15px,2.5vw,21px); line-height:1.55; min-height:1.55em; }
-  .next { position:absolute; right:12px; bottom:7px; color:#8fb3da; font-size:12px; animation:blink 1s steps(2) infinite; }
+  .speaker { color:#ffff00; font-size:13px; letter-spacing:.14em; margin-bottom:7px; }
+  .speaker.danger { color:#ff4040; }
+  .text { font-size:clamp(17px,2.7vw,23px); line-height:1.6; min-height:3.2em; white-space:pre-wrap; }
+  .next { position:absolute; right:14px; bottom:9px; color:#fff; font-size:13px; animation:blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity:.15; } }
   .bar { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
   button {
-    appearance:none; border:1px solid #35527c; background:#101d31; color:#dbe7f5;
+    appearance:none; border:2px solid #fff; background:#000; color:#fff;
     padding:8px 13px; border-radius:4px; cursor:pointer; font:inherit; font-size:14px;
   }
-  button:hover { background:#18304f; }
-  button.primary { background:#24476f; }
-  .progress { flex:1; min-width:120px; height:5px; background:#16263e; overflow:hidden; }
-  .progress i { display:block; height:100%; width:0; background:#7fa8d8; transition:width .3s; }
-  .hint { color:#7188a6; font-size:12px; }
+  button:hover { color:#ffff00; border-color:#ffff00; }
+  button.primary { color:#ffff00; }
+  .progress { flex:1; min-width:120px; height:6px; background:#222; border:1px solid #555; overflow:hidden; }
+  .progress i { display:block; height:100%; width:0; background:#fff; transition:width .3s; }
+  .hint { color:#aaa; font-size:12px; }
   @media (max-width:560px) {
     body { padding:6px; }
-    .subtitle { min-height:88px; left:2.5%; right:2.5%; bottom:2.5%; }
+    .subtitle { min-height:124px; }
     .title span { display:none; }
   }
 </style>
@@ -50,11 +50,11 @@
   <div class="title"><h1>4104套房｜第一幕：電梯</h1><span>故事場景演出 · 自動播放 / 點畫面進下一句</span></div>
   <section class="stage" aria-label="4104套房第一幕電梯場景">
     <canvas id="game" width="480" height="270"></canvas>
-    <div class="subtitle">
+  </section>
+  <section class="subtitle" id="dialogue" aria-label="對話字幕">
       <div class="speaker" id="speaker">旁白</div>
       <div class="text" id="text"></div>
       <div class="next" id="next">▼</div>
-    </div>
   </section>
   <div class="bar">
     <button id="pauseBtn" type="button">暫停</button>
@@ -310,7 +310,7 @@ function frame(now){
   vignette();
 
   const chars=Math.min(step.text.length,Math.floor(elapsed/55));
-  textEl.textContent=step.text.slice(0,chars);
+  textEl.textContent="* "+step.text.slice(0,chars);
   playStepSound(step);
   if(!paused && elapsed>=step.dur){
     if(index<steps.length-1) setStep(index+1);
@@ -319,6 +319,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 canvas.addEventListener("click",advance);
+document.getElementById("dialogue").addEventListener("click",advance);
 document.getElementById("nextBtn").addEventListener("click",advance);
 document.getElementById("restartBtn").addEventListener("click",()=>{paused=false;pauseBtn.textContent="暫停";setStep(0);});
 pauseBtn.addEventListener("click",()=>{

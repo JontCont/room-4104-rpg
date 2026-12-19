@@ -10,6 +10,9 @@ Read the companion `story-rpg-skills` repository before production work.
 - Visuals: top-down pixel art, code-drawn original assets.
 - Palette: deep blue / black-night horror; cold light, warm guard-room accent,
   dark-red abnormal indicators.
+- Presentation: Undertale-inspired layout. The scene and dialogue box must not
+  overlap: pixel scene on top, black dialogue box with a thick white border
+  below, monospace typewriter text prefixed with `* `.
 - Do not use RPG Maker itself or its RTP assets; the project does not assume
   an RPG Maker licence.
 - Wei's design follows the approved character reference: messy black hair,
