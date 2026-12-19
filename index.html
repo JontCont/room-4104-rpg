@@ -16,6 +16,9 @@
   .title { display:flex; justify-content:space-between; align-items:end; gap:12px; margin: 0 2px 8px; }
   .title h1 { font-size: 18px; margin:0; letter-spacing:.08em; }
   .title span { color:#aaa; font-size:12px; }
+  .chapters { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 8px; }
+  .chapters button { padding:6px 9px; font-size:13px; }
+  .chapters button.active { color:#ffff00; border-color:#ffff00; }
   .stage { position:relative; border:4px solid #fff; background:#000; }
   canvas { display:block; width:100%; aspect-ratio:16/9; image-rendering:pixelated; cursor:pointer; }
   .subtitle {
@@ -47,7 +50,8 @@
 </head>
 <body>
 <main class="wrap">
-  <div class="title"><h1>4104套房｜第一幕：電梯</h1><span>故事場景演出 · 自動播放 / 點畫面進下一句</span></div>
+  <div class="title"><h1 id="chapterTitle">4104套房｜第一章：新工作</h1><span>故事場景演出 · 自動播放 / 點畫面進下一句</span></div>
+  <nav class="chapters" id="chapters" aria-label="章節選擇"></nav>
   <section class="stage" aria-label="4104套房第一幕電梯場景">
     <canvas id="game" width="480" height="270"></canvas>
   </section>
@@ -86,7 +90,7 @@ const P = {
 };
 
 // Each step is a storyboard beat. x/y are Wei's feet position on the 480x270 stage.
-const steps = [
+const elevatorSteps = [
   {map:"guard", speaker:"旁白", text:"凌晨兩點四十七分，德安大樓只剩下警衛室還亮著。", x:150,y:190,dir:"down",dur:4200,effect:"warm"},
   {map:"guard", speaker:"煒", text:"再撐三個小時就下班了。不要出事，拜託。", x:150,y:190,dir:"down",dur:4000,effect:"warm"},
   {map:"guard", speaker:"電梯", text:"叮——", x:190,y:190,dir:"right",dur:2600,effect:"chime",floor:"4"},
@@ -106,6 +110,40 @@ const steps = [
   {map:"corridor", speaker:"電梯", danger:true, text:"叮——", x:205,y:198,dir:"left",dur:4200,effect:"finalChime"},
   {map:"corridor", speaker:"旁白", text:"身後的電梯門，正在慢慢關上。", x:205,y:198,dir:"left",dur:6000,effect:"end"}
 ];
+
+const chapters = [
+  {
+    title:"第一章：新工作",
+    steps:[
+      {map:"dorm",speaker:"旁白",text:"煒二十八歲，失業很久，積蓄也被假投資詐騙拿走了。",x:150,y:198,dir:"down",dur:4800,effect:"rain"},
+      {map:"dorm",speaker:"煒",text:"租約要到期了。帳戶裡剩下的錢，連下個月都撐不完。",x:190,y:198,dir:"right",dur:4800,effect:"rain"},
+      {map:"dorm",speaker:"手機",text:"人力銀行通知：德安大樓夜班警衛，邀請面試。",x:235,y:190,dir:"right",dur:5000,effect:"phoneGlow"},
+      {map:"dorm",speaker:"煒",text:"薪水比一般保全多一萬……不會又是假的吧？",x:235,y:190,dir:"down",dur:4600,effect:"phoneGlow"},
+      {map:"dorm",speaker:"旁白",text:"他查了公司、地址和聯絡方式。每一項看起來都正常。",x:285,y:196,dir:"right",dur:5000,effect:"rain"},
+      {map:"dorm",speaker:"煒",text:"明天早上九點。至少先去看看，不要再把機會推掉。",x:320,y:196,dir:"right",dur:4800,effect:"pack"},
+      {map:"dorm",speaker:"旁白",text:"夜裡，手機自己亮起。沒有寄件人，只有一句話。",x:320,y:196,dir:"down",dur:5000,effect:"message"},
+      {map:"dorm",speaker:"訊息",danger:true,text:"明天記得帶上自己。",x:320,y:196,dir:"down",dur:5600,effect:"message"}
+    ]
+  },
+  {
+    title:"第二章：迷失",
+    steps:[
+      {map:"guard",speaker:"前輩",text:"你就是煒？先說好，夜班最重要的是記住樓層格局。",x:205,y:192,dir:"right",dur:5200,effect:"warm",npc:{x:265,y:192,dir:"left"}},
+      {map:"guard",speaker:"前輩",text:"照片比記憶可靠。各層地圖都拍下來，不要只靠腦袋。",x:240,y:192,dir:"right",dur:5200,effect:"warm",npc:{x:300,y:192,dir:"left"}},
+      {map:"corridor",normal:true,speaker:"前輩",text:"這是正常四樓。有住戶、有燈，走廊也不是只有一條。",x:150,y:198,dir:"right",dur:5600,effect:"tour",npc:{x:215,y:198,dir:"right"}},
+      {map:"corridor",normal:true,speaker:"前輩",danger:true,text:"4104 不要靠近。電梯也不要亂搭，聽懂了嗎？",x:205,y:198,dir:"right",dur:5400,effect:"tour",npc:{x:270,y:198,dir:"left"}},
+      {map:"corridor",normal:true,speaker:"煒",text:"前輩？剛才還在前面，怎麼轉個彎就不見了？",x:255,y:198,dir:"right",dur:5000,effect:"missing"},
+      {map:"corridor",normal:true,speaker:"旁白",text:"樓梯口的門牌寫著四樓。電梯的紅光，卻在他身後亮起。",x:230,y:198,dir:"left",dur:5600,effect:"shadow"},
+      {map:"guard",speaker:"前輩",text:"便當買回來了。你剛才跑去哪裡？",x:190,y:192,dir:"right",dur:4800,effect:"warm",npc:{x:285,y:192,dir:"left"}},
+      {map:"dorm",speaker:"旁白",text:"回到宿舍後，工作證、鑰匙和筆記本的位置都變了。",x:260,y:196,dir:"down",dur:5400,effect:"moved"},
+      {map:"dorm",speaker:"旁白",danger:true,text:"宿舍裡沒有電梯。可是他聽見了提示音，還有一句被截斷的「410……」",x:260,y:196,dir:"left",dur:6400,effect:"message"}
+    ]
+  },
+  { title:"第三章：夜、壓力", steps: elevatorSteps.slice(0,13) },
+  { title:"第四章：長走廊", steps: elevatorSteps.slice(13) }
+];
+let chapterIndex = 0;
+let steps = chapters[0].steps;
 
 let index = 0;
 let stepStart = performance.now();
@@ -228,7 +266,7 @@ function drawElevator(step,t,progress){
 }
 function drawCorridor(step,t,progress){
   rect(0,0,480,270,P.ink);
-  wallpaper(0,42,480,82,"#151f33"); woodFloor(0,124,480,146); rect(0,120,480,5,P.line); rect(86,196,394,42,"#2a1420"); rect(86,196,394,3,"#5a2434"); rect(86,235,394,3,"#5a2434");
+  wallpaper(0,42,480,82,"#151f33"); woodFloor(0,124,480,146); rect(0,120,480,5,P.line); if(!step.normal){rect(86,196,394,42,"#2a1420"); rect(86,196,394,3,"#5a2434"); rect(86,235,394,3,"#5a2434");}
   // elevator behind Wei
   drawElevatorDoors(58,58,82,112,step.effect==="end"?Math.max(.12,1-progress):.88);
   rect(42,34,32,18,P.ink); text("4",58,43,P.red,13);
@@ -239,7 +277,7 @@ function drawCorridor(step,t,progress){
     rect(x,58,54,104,shade); rect(x+5,64,44,92,"#16263e");
     rect(x+42,108,5,5,P.metal);
     text(i===0?"4101":i===1?"4102":i===2?"4103":"4104",x+27,48,i===3?P.red:"#a9c2dc",10);
-    if(i===0 && (step.effect==="roomPhone"||step.effect==="finalChime"||step.effect==="end")){
+    if(i===0 && !step.normal && (step.effect==="roomPhone"||step.effect==="finalChime"||step.effect==="end")){
       rect(x+3,158,48,3,P.warm); glow(x+27,150,62,"rgba(242,200,121,.9)",.22);
     }
   });
@@ -254,8 +292,27 @@ function drawCorridor(step,t,progress){
   grad.addColorStop(0,"rgba(0,0,0,0)"); grad.addColorStop(1,"rgba(0,0,0,.88)");
   ctx.fillStyle=grad; ctx.fillRect(300,0,180,270);
   if(step.effect==="roomPhone" && Math.sin(t/120)>0) text("鈴——",177,138,P.red,12);
+  if(step.effect==="shadow"){ ctx.fillStyle="rgba(0,0,0,.82)"; ctx.beginPath(); ctx.ellipse(92,150,18,48,0,0,Math.PI*2); ctx.fill(); rect(84,112,16,18,"rgba(0,0,0,.9)"); }
 }
-function drawWei(x,y,dir,t,moving){
+function drawDorm(step,t){
+  rect(0,0,480,270,P.ink); wallpaper(0,0,480,96,"#1b2132"); woodFloor(0,96,480,174);
+  rect(34,20,96,58,"#071426"); rect(34,20,96,4,P.metalDark); rect(80,20,3,58,P.metalDark);
+  for(let i=0;i<16;i++) line(40+((i*17+t/16)%82),24+((i*11)%44),36+((i*17+t/16)%82),34+((i*11)%44),"rgba(160,195,225,.35)");
+  pictureFrame(164,18,42,54,-.03,"#101827"); crack(330,8,7);
+  // bed
+  rect(42,158,150,54,"#26344a"); rect(42,158,150,10,"#3d5878"); rect(52,166,42,24,"#c9c0a4"); rect(42,202,150,10,"#182438");
+  // desk and phone
+  rect(250,150,128,16,"#3a2d24"); rect(260,166,10,48,"#241b16"); rect(358,166,10,48,"#241b16");
+  rect(292,128,34,22,P.ink); rect(296,132,26,14,step.effect==="message"?"#d8e6f5":"#18324f");
+  if(step.effect==="phoneGlow"||step.effect==="message") glow(309,139,58,"rgba(190,220,255,.9)",.28);
+  rect(338,132,30,18,"#c9c0a4"); text("證件",353,141,"#33291d",8);
+  // boxes / packed bag
+  rect(398,176,52,42,"#4a3826"); rect(398,176,52,6,"#6b5136"); line(398,196,450,196,"#2a2118",2);
+  rect(214,196,42,28,"#1d2a3f"); rect(226,188,18,10,"#26344a");
+  if(step.effect==="moved"){ rect(238,176,24,14,"#b8c7d6"); rect(270,184,18,8,"#8a714d"); }
+  glow(96,118,110,"rgba(242,200,121,.75)",.14);
+}
+function drawWei(x,y,dir,t,moving,senior=false){
   const bob=moving?Math.abs(Math.sin(t/95))*-2:Math.sin(t/650)*.7;
   const leg=moving?Math.sin(t/95)*5:0;
   ctx.save(); ctx.translate(Math.round(x),Math.round(y+bob));
@@ -271,7 +328,7 @@ function drawWei(x,y,dir,t,moving){
   rect(-9,-24,7,21+leg,P.pants); rect(3,-24,7,21-leg,P.pants);
   rect(-12,-4+leg,12,4,P.ink); rect(2,-4-leg,12,4,P.ink);
   // torso / arms
-  rect(-13,-50,26,28,P.shirt); rect(-13,-50,4,28,P.shirtHi); rect(9,-50,4,28,"#182438");
+  rect(-13,-50,26,28,senior?"#3b3f45":P.shirt); rect(-13,-50,4,28,senior?"#5a6068":P.shirtHi); rect(9,-50,4,28,"#182438");
   rect(-18,-48,6,24,P.shirt); rect(12,-48,6,24,P.shirt);
   rect(-18,-25,6,6,P.pale); rect(12,-25,6,6,P.pale);
   if(dir!=="up"){ rect(5,-43,6,4,"#b8c7d6"); rect(-1,-48,2,22,"#101827"); }
@@ -281,7 +338,7 @@ function drawWei(x,y,dir,t,moving){
   // head
   rect(-12,-76,24,27,P.pale); rect(8,-72,4,20,P.skinShadow);
   // messy hair
-  ctx.fillStyle=P.hair; ctx.beginPath();
+  ctx.fillStyle=senior?"#6d7076":P.hair; ctx.beginPath();
   ctx.moveTo(-14,-62); ctx.lineTo(-15,-78); ctx.lineTo(-8,-84); ctx.lineTo(-5,-78);
   ctx.lineTo(0,-87); ctx.lineTo(4,-79); ctx.lineTo(10,-86); ctx.lineTo(13,-78);
   ctx.lineTo(16,-80); ctx.lineTo(14,-63); ctx.lineTo(9,-68); ctx.lineTo(5,-63);
@@ -332,10 +389,22 @@ function setStep(i){
   speakerEl.className="speaker"+(step.danger?" danger":"");
   counterEl.textContent=`${index+1} / ${steps.length}`;
   progressEl.style.width=`${((index+1)/steps.length)*100}%`;
-  nextEl.textContent=index===steps.length-1?"↺":"▼";
+  nextEl.textContent=index===steps.length-1?(chapterIndex<chapters.length-1?"下一章 ▼":"↺"):"▼";
+}
+function setChapter(i){
+  chapterIndex=Math.max(0,Math.min(chapters.length-1,i));
+  steps=chapters[chapterIndex].steps;
+  document.getElementById("chapterTitle").textContent="4104套房｜"+chapters[chapterIndex].title;
+  document.querySelectorAll("#chapters button").forEach((b,j)=>b.classList.toggle("active",j===chapterIndex));
+  paused=false; pauseBtn.textContent="暫停"; camera.map="";
+  setStep(0);
 }
 function advance(){
-  if(index>=steps.length-1){ setStep(0); return; }
+  if(index>=steps.length-1){
+    if(chapterIndex<chapters.length-1) setChapter(chapterIndex+1);
+    else setChapter(0);
+    return;
+  }
   setStep(index+1);
 }
 function frame(now){
@@ -363,9 +432,11 @@ function frame(now){
   ctx.save();
   ctx.scale(zoom,zoom);
   ctx.translate(-Math.round(camera.x),-Math.round(camera.y));
-  if(step.map==="guard") drawGuard(step,now,progress);
+  if(step.map==="dorm") drawDorm(step,now);
+  else if(step.map==="guard") drawGuard(step,now,progress);
   else if(step.map==="elevator") drawElevator(step,now,progress);
   else drawCorridor(step,now,progress);
+  if(step.npc) drawWei(step.npc.x,step.npc.y,step.npc.dir,now,false,true);
   drawWei(x,y,step.dir,now,moving);
   ctx.restore();
   vignette();
@@ -375,6 +446,7 @@ function frame(now){
   playStepSound(step);
   if(!paused && elapsed>=step.dur){
     if(index<steps.length-1) setStep(index+1);
+    else if(chapterIndex<chapters.length-1) setChapter(chapterIndex+1);
     else { paused=true; pauseBtn.textContent="重播"; }
   }
   requestAnimationFrame(frame);
@@ -382,9 +454,9 @@ function frame(now){
 canvas.addEventListener("click",advance);
 document.getElementById("dialogue").addEventListener("click",advance);
 document.getElementById("nextBtn").addEventListener("click",advance);
-document.getElementById("restartBtn").addEventListener("click",()=>{paused=false;pauseBtn.textContent="暫停";setStep(0);});
+document.getElementById("restartBtn").addEventListener("click",()=>setChapter(chapterIndex));
 pauseBtn.addEventListener("click",()=>{
-  if(index===steps.length-1 && paused){paused=false;pauseBtn.textContent="暫停";setStep(0);return;}
+  if(index===steps.length-1 && paused){setChapter(0);return;}
   paused=!paused;
   if(paused){pauseAt=performance.now();pauseBtn.textContent="繼續";}
   else{stepStart+=performance.now()-pauseAt;pauseBtn.textContent="暫停";}
@@ -399,7 +471,12 @@ soundBtn.addEventListener("click",async()=>{
 window.addEventListener("keydown",e=>{
   if(e.code==="Space"||e.code==="ArrowRight"){e.preventDefault();advance();}
 });
-setStep(0);
+const chaptersEl=document.getElementById("chapters");
+chapters.forEach((chapter,i)=>{
+  const b=document.createElement("button"); b.type="button"; b.textContent=chapter.title;
+  b.addEventListener("click",()=>setChapter(i)); chaptersEl.appendChild(b);
+});
+setChapter(0);
 requestAnimationFrame(frame);
 </script>
 </body>

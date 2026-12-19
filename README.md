@@ -6,7 +6,7 @@
 
 《4104套房》的俯視像素故事場景改編。
 
-第一個製作目標是電梯段落：夜班警衛、自己停靠的電梯、不該信任的聲音，以及格局錯誤的四樓長走廊。
+目前可看前四章：〈新工作〉、〈迷失〉、〈夜、壓力〉與〈長走廊〉，從宿舍、入職交接到電梯異常與四樓長走廊。
 
 ### 形式
 
@@ -40,9 +40,9 @@
 A top-down pixel story-scene adaptation of the horror novel 《4104套房》
 (*Room 4104*).
 
-The first production target is the elevator sequence: a night guard, an
-elevator that arrives by itself, a voice that should not be trusted, and a
-fourth-floor corridor whose layout is wrong.
+The current build covers the first four chapters, from Wei's dorm room and
+first shift handover to the elevator anomaly and the wrong fourth-floor
+corridor.
 
 ### Format
 
