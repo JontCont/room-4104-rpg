@@ -2,8 +2,6 @@
 
 [繁體中文](#繁體中文) | [English](#english)
 
-[![Security](https://github.com/JontCont/room-4104-rpg/actions/workflows/security.yml/badge.svg)](https://github.com/JontCont/room-4104-rpg/actions/workflows/security.yml)
-
 ## 繁體中文
 
 《4104套房》的俯視像素故事場景改編。
@@ -32,7 +30,7 @@
 
 這個 repo 是公開的。不要 commit secret、token、私人連結、個人資料或本機路徑。執行時需要的 secret 放在環境變數或 secret manager。
 
-CI 會在每次 push 與 pull request 執行 `tools/security_scan.py`，掃描 secret、私人連結、email、本機路徑與長 ID；掃到就讓檢查失敗。
+安全性掃描使用 GitHub CodeQL default setup，不另外維護自訂 CI。
 
 ---
 
@@ -73,4 +71,4 @@ This repository is public. Never commit secrets, tokens, private links,
 personal data, or local machine paths. Runtime secrets belong in environment
 variables or a secret manager.
 
-CI runs `tools/security_scan.py` on every push and pull request to scan for secrets, private links, email addresses, local paths, and long numeric IDs; any finding fails the check.
+Security scanning uses GitHub CodeQL default setup; no custom CI is maintained.
