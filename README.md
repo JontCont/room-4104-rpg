@@ -6,7 +6,7 @@
 
 《4104套房》的俯視像素故事場景改編。
 
-目前可看前五章：〈新工作〉、〈迷失〉、〈夜、壓力〉、〈長走廊〉與〈4101套房〉，從宿舍、入職交接到電梯異常、四樓長走廊與 4101 室內。
+目前可看全部二十三章：從〈新工作〉、〈迷失〉、電梯異常與 4101 室內，一路到 4104 十處痕跡、熄燈、照片上的路與開放式結局〈大樓外〉。
 
 ### 形式
 
@@ -40,9 +40,10 @@
 A top-down pixel story-scene adaptation of the horror novel 《4104套房》
 (*Room 4104*).
 
-The current build covers the first five chapters, from Wei's dorm room and
-first shift handover to the elevator anomaly, the wrong fourth-floor
-corridor, and the interior of Room 4101.
+The current build covers all twenty-three chapters, from Wei's dorm room
+and first shift handover through the elevator anomaly, Room 4101, the ten
+traces inside Room 4104, the blackout, and the open ending outside the
+building.
 
 ### Format
 
