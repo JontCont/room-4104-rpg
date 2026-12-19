@@ -126,6 +126,39 @@ function tiles(x,y,w,h,size=24){
     ctx.strokeStyle="rgba(70,105,150,.28)"; ctx.strokeRect(xx+.5,yy+.5,size-1,size-1);
   }
 }
+
+function wallpaper(x,y,w,h,base="#182238"){
+  rect(x,y,w,h,base);
+  for(let xx=x;xx<x+w;xx+=16){
+    rect(xx,y,1,h,"rgba(190,180,150,.10)");
+    for(let yy=y+8;yy<y+h;yy+=22){
+      rect(xx+7,yy,2,2,"rgba(205,190,155,.13)");
+      rect(xx+6,yy+1,4,1,"rgba(205,190,155,.08)");
+    }
+  }
+  rect(x,y+h-8,w,8,"#0d1422"); rect(x,y+h-9,w,1,"rgba(205,190,155,.28)");
+}
+function woodFloor(x,y,w,h){
+  rect(x,y,w,h,"#171923");
+  for(let yy=y;yy<y+h;yy+=18){
+    rect(x,yy,w,1,"rgba(0,0,0,.55)");
+    for(let xx=x+((yy/18)%2)*36;xx<x+w;xx+=72) rect(xx,yy,1,18,"rgba(0,0,0,.45)");
+    for(let i=0;i<w;i+=29) rect(x+i,yy+6+(i%5),12,1,"rgba(150,125,95,.10)");
+  }
+}
+function pictureFrame(x,y,w,h,tilt=0,inner="#0b1626"){
+  ctx.save(); ctx.translate(x+w/2,y+h/2); ctx.rotate(tilt);
+  rect(-w/2,-h/2,w,h,"#4a3826"); rect(-w/2+3,-h/2+3,w-6,h-6,"#8a714d");
+  rect(-w/2+6,-h/2+6,w-12,h-12,inner);
+  rect(-w/4,-h/4,w/2,2,"rgba(190,210,230,.22)");
+  ctx.restore();
+}
+function crack(x,y,len){
+  ctx.strokeStyle="rgba(5,8,14,.75)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,y);
+  let cx=x,cy=y;
+  for(let i=0;i<len;i++){cx+=((i*7)%9)-4;cy+=7;ctx.lineTo(cx,cy);}
+  ctx.stroke();
+}
 function glow(x,y,r,color,alpha){
   const g=ctx.createRadialGradient(x,y,2,x,y,r);
   g.addColorStop(0,color); g.addColorStop(1,"rgba(0,0,0,0)");
@@ -141,12 +174,17 @@ function drawElevatorDoors(cx,top,w,h,openAmount){
   if(openAmount>0.05) rect(cx-gap,top,gap*2,h,"#02050a");
 }
 function drawGuard(step,t,progress){
-  rect(0,0,480,270,P.ink); rect(0,0,480,92,P.wall); tiles(0,92,480,178,24);
+  rect(0,0,480,270,P.ink); wallpaper(0,0,480,92,"#182238"); woodFloor(0,92,480,178);
   for(let x=0;x<480;x+=48) rect(x,0,2,92,"rgba(90,130,180,.18)");
   rect(0,88,480,5,P.line);
   // window / night
   rect(28,18,92,52,"#071426"); rect(28,18,92,4,P.metalDark); rect(72,18,3,52,P.metalDark);
   rect(42,30,2,2,P.cold); rect(96,42,2,2,P.cold); rect(58,55,2,2,P.cold);
+  for(let i=0;i<14;i++) line(34+((i*19+t/18)%78),20+((i*13)%42),30+((i*19+t/18)%78),30+((i*13)%42),"rgba(160,195,225,.35)");
+  pictureFrame(140,16,42,54,.025,"#101d30"); pictureFrame(196,22,34,42,-.035,"#0d1828");
+  ctx.fillStyle="#d8d2bd"; ctx.beginPath(); ctx.arc(262,38,17,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#2a2118"; ctx.stroke(); line(262,38,262,27,"#2a2118",2); line(262,38,271,43,"#2a2118",2);
+  crack(300,8,7); rect(226,70,52,16,"#c9c0a4"); text("值勤守則",252,78,"#33291d",8);
   // desk, monitors, phone, lamp
   rect(52,150,150,18,"#3a2d24"); rect(60,168,10,48,"#241b16"); rect(182,168,10,48,"#241b16");
   rect(72,112,48,34,P.ink); rect(76,116,40,26, step.effect==="flicker" && Math.sin(t/45)>0 ? "#395d7d" : "#18324f");
@@ -165,7 +203,7 @@ function drawGuard(step,t,progress){
   if(step.effect==="flicker" && Math.sin(t/38)>0.55) rect(0,0,480,270,"rgba(0,0,0,.38)");
 }
 function drawElevator(step,t,progress){
-  rect(0,0,480,270,"#0a1322"); rect(34,18,412,224,P.wall2); tiles(34,190,412,52,24);
+  rect(0,0,480,270,"#05070d"); wallpaper(34,18,412,224,"#1a2438"); woodFloor(34,190,412,52);
   for(let x=58;x<430;x+=46) rect(x,18,2,174,"rgba(160,190,220,.16)");
   rect(34,18,412,8,P.metalDark);
   let open=0;
@@ -177,7 +215,8 @@ function drawElevator(step,t,progress){
   text(floor,240,39,P.red,16);
   rect(382,92,28,92,P.metalDark);
   for(let i=0;i<5;i++){ rect(390,102+i*16,12,10,i===1?P.red:"#9db4ca"); }
-  glow(240,54,190,"rgba(150,200,235,.85)",.18);
+  pictureFrame(62,58,48,64,-.02,"#0d1728"); rect(70,82,32,2,"rgba(200,215,235,.25)"); rect(74,92,24,2,"rgba(200,215,235,.18)");
+  crack(420,24,9); glow(240,54,190,"rgba(150,200,235,.85)",.15);
   if(step.effect==="moving" || step.effect==="wrongFloor"){
     const shake=Math.sin(t/28)*1.2; rect(34+shake,190,412,3,"rgba(185,215,234,.25)");
   }
@@ -188,7 +227,7 @@ function drawElevator(step,t,progress){
 }
 function drawCorridor(step,t,progress){
   rect(0,0,480,270,P.ink);
-  rect(0,42,480,82,P.wall); tiles(0,124,480,146,24); rect(0,120,480,5,P.line);
+  wallpaper(0,42,480,82,"#151f33"); woodFloor(0,124,480,146); rect(0,120,480,5,P.line); rect(86,196,394,42,"#2a1420"); rect(86,196,394,3,"#5a2434"); rect(86,235,394,3,"#5a2434");
   // elevator behind Wei
   drawElevatorDoors(58,58,82,112,step.effect==="end"?Math.max(.12,1-progress):.88);
   rect(42,34,32,18,P.ink); text("4",58,43,P.red,13);
@@ -203,7 +242,13 @@ function drawCorridor(step,t,progress){
       rect(x+3,158,48,3,P.warm); glow(x+27,150,62,"rgba(242,200,121,.9)",.22);
     }
   });
-  for(let x=118;x<480;x+=88){ rect(x,28,34,5,"#c9e2f2"); glow(x+17,34,72,"rgba(160,205,240,.9)",.13); }
+  pictureFrame(214,58,30,42,.05,"#0b1626"); pictureFrame(302,58,30,42,-.06,"#0d1828"); pictureFrame(390,58,30,42,.09,"#090f1c");
+  crack(286,44,8); crack(438,48,6);
+  for(let x=118;x<480;x+=88){ rect(x,28,34,5,"#c9e2f2"); glow(x+17,34,72,"rgba(160,205,240,.9)",.10); }
+  // a single dark-red flower left by the last door
+  rect(456,176,12,18,"#26344a"); line(462,176,462,158,"#294733",2);
+  ctx.fillStyle="#8e2432"; ctx.beginPath(); ctx.arc(462,154,6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#c83a32"; ctx.beginPath(); ctx.arc(459,151,3,0,Math.PI*2); ctx.fill();
   const grad=ctx.createLinearGradient(300,0,480,0);
   grad.addColorStop(0,"rgba(0,0,0,0)"); grad.addColorStop(1,"rgba(0,0,0,.88)");
   ctx.fillStyle=grad; ctx.fillRect(300,0,180,270);
@@ -258,7 +303,7 @@ function drawWei(x,y,dir,t,moving){
 }
 function vignette(){
   const g=ctx.createRadialGradient(240,132,90,240,132,310);
-  g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.72)");
+  g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.86)");
   ctx.fillStyle=g; ctx.fillRect(0,0,480,270);
   ctx.save(); ctx.globalAlpha=.05;
   for(let i=0;i<90;i++){ rect((i*73+performance.now()/90)%480,(i*41)%270,1,1,"#cfe6ff"); }
