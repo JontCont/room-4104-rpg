@@ -114,6 +114,7 @@ let pauseAt = 0;
 let soundOn = false;
 let audio = null;
 let lastSoundStep = -1;
+let camera = {x:0,y:0,map:""};
 
 function rect(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
 function line(x1,y1,x2,y2,c,w=1){ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
@@ -348,10 +349,25 @@ function frame(now){
   const y=prev.y+(step.y-prev.y)*ease;
   const moving=moveP<1 && (Math.abs(step.x-prev.x)>2 || Math.abs(step.y-prev.y)>2);
 
+  // Close camera: show roughly two thirds of the room and follow Wei,
+  // closer to Ib / The Witch's House room framing than a full-map view.
+  const zoom=1.55;
+  const viewW=480/zoom, viewH=270/zoom;
+  const focusX=x+(step.dir==="right"?34:step.dir==="left"?-34:0);
+  const focusY=y-34;
+  const targetX=Math.max(0,Math.min(480-viewW,focusX-viewW/2));
+  const targetY=Math.max(0,Math.min(270-viewH,focusY-viewH/2));
+  if(camera.map!==step.map){camera={x:targetX,y:targetY,map:step.map};}
+  camera.x+=(targetX-camera.x)*.055;
+  camera.y+=(targetY-camera.y)*.055;
+  ctx.save();
+  ctx.scale(zoom,zoom);
+  ctx.translate(-Math.round(camera.x),-Math.round(camera.y));
   if(step.map==="guard") drawGuard(step,now,progress);
   else if(step.map==="elevator") drawElevator(step,now,progress);
   else drawCorridor(step,now,progress);
   drawWei(x,y,step.dir,now,moving);
+  ctx.restore();
   vignette();
 
   const chars=Math.min(step.text.length,Math.floor(elapsed/55));
