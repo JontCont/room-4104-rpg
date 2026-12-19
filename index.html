@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4104套房｜第一幕：電梯</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: #05080f; color: #dbe7f5;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    padding: 12px;
+  }
+  .wrap { width: min(960px, 100%); }
+  .title { display:flex; justify-content:space-between; align-items:end; gap:12px; margin: 0 2px 8px; }
+  .title h1 { font-size: 18px; margin:0; letter-spacing:.08em; }
+  .title span { color:#7f96b5; font-size:12px; }
+  .stage { position:relative; border:1px solid #263b5c; background:#08101e; box-shadow:0 18px 50px rgba(0,0,0,.55); }
+  canvas { display:block; width:100%; aspect-ratio:16/9; image-rendering:pixelated; cursor:pointer; }
+  .subtitle {
+    position:absolute; left:4%; right:4%; bottom:4%; min-height:74px;
+    background:rgba(3,6,12,.86); border:1px solid rgba(126,158,199,.45);
+    padding:10px 14px 12px; pointer-events:none;
+  }
+  .speaker { color:#9fc2e8; font-size:12px; letter-spacing:.18em; margin-bottom:4px; }
+  .speaker.danger { color:#ff7b72; }
+  .text { font-size:clamp(15px,2.5vw,21px); line-height:1.55; min-height:1.55em; }
+  .next { position:absolute; right:12px; bottom:7px; color:#8fb3da; font-size:12px; animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.15; } }
+  .bar { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  button {
+    appearance:none; border:1px solid #35527c; background:#101d31; color:#dbe7f5;
+    padding:8px 13px; border-radius:4px; cursor:pointer; font:inherit; font-size:14px;
+  }
+  button:hover { background:#18304f; }
+  button.primary { background:#24476f; }
+  .progress { flex:1; min-width:120px; height:5px; background:#16263e; overflow:hidden; }
+  .progress i { display:block; height:100%; width:0; background:#7fa8d8; transition:width .3s; }
+  .hint { color:#7188a6; font-size:12px; }
+  @media (max-width:560px) {
+    body { padding:6px; }
+    .subtitle { min-height:88px; left:2.5%; right:2.5%; bottom:2.5%; }
+    .title span { display:none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="title"><h1>4104套房｜第一幕：電梯</h1><span>故事場景演出 · 自動播放 / 點畫面進下一句</span></div>
+  <section class="stage" aria-label="4104套房第一幕電梯場景">
+    <canvas id="game" width="480" height="270"></canvas>
+    <div class="subtitle">
+      <div class="speaker" id="speaker">旁白</div>
+      <div class="text" id="text"></div>
+      <div class="next" id="next">▼</div>
+    </div>
+  </section>
+  <div class="bar">
+    <button id="pauseBtn" type="button">暫停</button>
+    <button id="nextBtn" class="primary" type="button">下一句</button>
+    <button id="restartBtn" type="button">重播</button>
+    <button id="soundBtn" type="button">聲音：關</button>
+    <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+    <span class="hint" id="counter"></span>
+  </div>
+</main>
+<script>
+"use strict";
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+const speakerEl = document.getElementById("speaker");
+const textEl = document.getElementById("text");
+const nextEl = document.getElementById("next");
+const progressEl = document.getElementById("progress");
+const counterEl = document.getElementById("counter");
+const pauseBtn = document.getElementById("pauseBtn");
+const soundBtn = document.getElementById("soundBtn");
+
+const P = {
+  ink:"#05080f", wall:"#14243c", wall2:"#1b3152", floor:"#101d31", floor2:"#162842",
+  line:"#2b4770", cold:"#b9d7ea", pale:"#d8bfa5", skinShadow:"#a98a72",
+  hair:"#0d111b", hairHi:"#4a648c", shirt:"#26344a", shirtHi:"#3d5878",
+  pants:"#242d3e", red:"#c83a32", warm:"#f2c879", metal:"#5d7189", metalDark:"#2c3b50"
+};
+
+// Each step is a storyboard beat. x/y are Wei's feet position on the 480x270 stage.
+const steps = [
+  {map:"guard", speaker:"旁白", text:"凌晨兩點四十七分，德安大樓只剩下警衛室還亮著。", x:150,y:190,dir:"down",dur:4200,effect:"warm"},
+  {map:"guard", speaker:"煒", text:"再撐三個小時就下班了。不要出事，拜託。", x:150,y:190,dir:"down",dur:4000,effect:"warm"},
+  {map:"guard", speaker:"電梯", text:"叮——", x:190,y:190,dir:"right",dur:2600,effect:"chime",floor:"4"},
+  {map:"guard", speaker:"煒", text:"……我沒有按電梯。", x:235,y:192,dir:"right",dur:3600,effect:"phone",floor:"4"},
+  {map:"guard", speaker:"電話裡的聲音", danger:true, text:"煒，四樓有人反映走廊有聲音。你上去看一下。", x:235,y:192,dir:"right",dur:5200,effect:"phone",floor:"4"},
+  {map:"guard", speaker:"煒", text:"管理員？可是這個時間，你不是早就——", x:270,y:192,dir:"right",dur:4200,effect:"flicker",floor:"4"},
+  {map:"guard", speaker:"電話裡的聲音", danger:true, text:"現在就去。不要讓電梯等太久。", x:305,y:190,dir:"right",dur:4600,effect:"doorsOpen",floor:"4"},
+  {map:"guard", speaker:"旁白", text:"電梯門開著，裡面沒有人。只有冷風從門縫裡慢慢漏出來。", x:365,y:188,dir:"right",dur:5200,effect:"doorsOpen",floor:"4"},
+  {map:"elevator", speaker:"旁白", text:"煒走進電梯，按下四樓。門在身後合上。", x:240,y:205,dir:"up",dur:4800,effect:"doorsClose",floor:"1"},
+  {map:"elevator", speaker:"煒", text:"好，到了就看一眼。看完就下來。", x:240,y:205,dir:"up",dur:4200,effect:"moving",floor:"2"},
+  {map:"elevator", speaker:"旁白", text:"樓層數字停在三。然後，背後傳來一聲很輕的呼吸。", x:225,y:205,dir:"left",dur:5600,effect:"breath",floor:"3"},
+  {map:"elevator", speaker:"煒", text:"……誰？", x:205,y:205,dir:"left",dur:3400,effect:"breath",floor:"3"},
+  {map:"elevator", speaker:"旁白", text:"沒有回答。數字跳過四樓，又自己跳了回來。", x:240,y:205,dir:"up",dur:5200,effect:"wrongFloor",floor:"4"},
+  {map:"corridor", speaker:"旁白", text:"門開了。外面不是他記得的四樓，是一條看不到盡頭的長走廊。", x:92,y:198,dir:"right",dur:6200,effect:"corridor"},
+  {map:"corridor", speaker:"煒", text:"不對……前輩帶我看過，四樓不是這樣。", x:150,y:198,dir:"right",dur:5000,effect:"corridor"},
+  {map:"corridor", speaker:"4101", danger:true, text:"鈴——鈴——鈴——", x:205,y:198,dir:"right",dur:4600,effect:"roomPhone"},
+  {map:"corridor", speaker:"電梯", danger:true, text:"叮——", x:205,y:198,dir:"left",dur:4200,effect:"finalChime"},
+  {map:"corridor", speaker:"旁白", text:"身後的電梯門，正在慢慢關上。", x:205,y:198,dir:"left",dur:6000,effect:"end"}
+];
+
+let index = 0;
+let stepStart = performance.now();
+let paused = false;
+let pauseAt = 0;
+let soundOn = false;
+let audio = null;
+let lastSoundStep = -1;
+
+function rect(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
+function line(x1,y1,x2,y2,c,w=1){ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+function text(str,x,y,c="#dbe7f5",size=10,align="center"){
+  ctx.fillStyle=c; ctx.font=`bold ${size}px sans-serif`; ctx.textAlign=align; ctx.textBaseline="middle"; ctx.fillText(str,x,y);
+}
+function tiles(x,y,w,h,size=24){
+  for(let yy=y; yy<y+h; yy+=size) for(let xx=x; xx<x+w; xx+=size){
+    rect(xx,yy,size,size,((xx+yy)/size)%2 ? P.floor : P.floor2);
+    ctx.strokeStyle="rgba(70,105,150,.28)"; ctx.strokeRect(xx+.5,yy+.5,size-1,size-1);
+  }
+}
+function glow(x,y,r,color,alpha){
+  const g=ctx.createRadialGradient(x,y,2,x,y,r);
+  g.addColorStop(0,color); g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2); ctx.restore();
+}
+function drawElevatorDoors(cx,top,w,h,openAmount){
+  rect(cx-w/2-8,top-10,w+16,h+10,P.metalDark);
+  rect(cx-w/2-4,top-6,w+8,5,P.metal);
+  const gap=openAmount*(w/2-3);
+  rect(cx-w/2,top,w/2-gap,h,"#71859d");
+  rect(cx+gap,top,w/2-gap,h,"#5d7189");
+  for(let i=0;i<5;i++){ rect(cx-w/2+5+i*9,top+8,2,h-16,"rgba(20,35,55,.35)"); rect(cx+8+i*9,top+8,2,h-16,"rgba(20,35,55,.35)"); }
+  if(openAmount>0.05) rect(cx-gap,top,gap*2,h,"#02050a");
+}
+function drawGuard(step,t,progress){
+  rect(0,0,480,270,P.ink); rect(0,0,480,92,P.wall); tiles(0,92,480,178,24);
+  for(let x=0;x<480;x+=48) rect(x,0,2,92,"rgba(90,130,180,.18)");
+  rect(0,88,480,5,P.line);
+  // window / night
+  rect(28,18,92,52,"#071426"); rect(28,18,92,4,P.metalDark); rect(72,18,3,52,P.metalDark);
+  rect(42,30,2,2,P.cold); rect(96,42,2,2,P.cold); rect(58,55,2,2,P.cold);
+  // desk, monitors, phone, lamp
+  rect(52,150,150,18,"#3a2d24"); rect(60,168,10,48,"#241b16"); rect(182,168,10,48,"#241b16");
+  rect(72,112,48,34,P.ink); rect(76,116,40,26, step.effect==="flicker" && Math.sin(t/45)>0 ? "#395d7d" : "#18324f");
+  for(let i=0;i<18;i++) rect(78+((i*17+t/30)%36),118+((i*11)%20),2,1,"rgba(190,220,245,.55)");
+  rect(132,118,42,28,P.ink); rect(136,122,34,20,"#10243c"); rect(146,130,14,2,"#6f9fc9");
+  rect(184,140,24,12,"#111722"); rect(188,136,16,5,"#26344a");
+  if(step.effect==="phone" && Math.sin(t/130)>0) rect(203,132,4,4,P.red);
+  line(58,150,48,112,P.metal,3); rect(38,104,22,10,P.warm);
+  glow(52,112,105,"rgba(242,200,121,.9)",.28);
+  text("警衛室",92,136,"rgba(219,231,245,.65)",9);
+  // elevator on right wall
+  const open = step.effect==="doorsOpen" ? Math.min(1,progress*2) : 0;
+  drawElevatorDoors(392,72,104,132,open);
+  rect(374,42,36,20,P.ink); text(step.floor||"1",392,52,P.red,15);
+  rect(448,112,8,18,P.metalDark); rect(450,116,4,4,step.effect==="chime"?P.red:P.warm);
+  if(step.effect==="flicker" && Math.sin(t/38)>0.55) rect(0,0,480,270,"rgba(0,0,0,.38)");
+}
+function drawElevator(step,t,progress){
+  rect(0,0,480,270,"#0a1322"); rect(34,18,412,224,P.wall2); tiles(34,190,412,52,24);
+  for(let x=58;x<430;x+=46) rect(x,18,2,174,"rgba(160,190,220,.16)");
+  rect(34,18,412,8,P.metalDark);
+  let open=0;
+  if(step.effect==="doorsClose") open=Math.max(0,1-progress*1.8);
+  drawElevatorDoors(240,58,132,150,open);
+  rect(218,28,44,22,P.ink);
+  let floor=step.floor||"1";
+  if(step.effect==="wrongFloor") floor = progress<.38 ? "3" : progress<.62 ? "5" : "4";
+  text(floor,240,39,P.red,16);
+  rect(382,92,28,92,P.metalDark);
+  for(let i=0;i<5;i++){ rect(390,102+i*16,12,10,i===1?P.red:"#9db4ca"); }
+  glow(240,54,190,"rgba(150,200,235,.85)",.18);
+  if(step.effect==="moving" || step.effect==="wrongFloor"){
+    const shake=Math.sin(t/28)*1.2; rect(34+shake,190,412,3,"rgba(185,215,234,.25)");
+  }
+  if(step.effect==="breath"){
+    glow(330,150,80,"rgba(120,160,210,.8)",.10+Math.sin(t/500)*.035);
+    text("……呼……",338,116,"rgba(190,215,240,.72)",11);
+  }
+}
+function drawCorridor(step,t,progress){
+  rect(0,0,480,270,P.ink);
+  rect(0,42,480,82,P.wall); tiles(0,124,480,146,24); rect(0,120,480,5,P.line);
+  // elevator behind Wei
+  drawElevatorDoors(58,58,82,112,step.effect==="end"?Math.max(.12,1-progress):.88);
+  rect(42,34,32,18,P.ink); text("4",58,43,P.red,13);
+  // repeated doors into darkness
+  const doors=[150,238,326,414];
+  doors.forEach((x,i)=>{
+    const shade=i>2?"#1b2b44":"#243a59";
+    rect(x,58,54,104,shade); rect(x+5,64,44,92,"#16263e");
+    rect(x+42,108,5,5,P.metal);
+    text(i===0?"4101":i===1?"4102":i===2?"4103":"4104",x+27,48,i===3?P.red:"#a9c2dc",10);
+    if(i===0 && (step.effect==="roomPhone"||step.effect==="finalChime"||step.effect==="end")){
+      rect(x+3,158,48,3,P.warm); glow(x+27,150,62,"rgba(242,200,121,.9)",.22);
+    }
+  });
+  for(let x=118;x<480;x+=88){ rect(x,28,34,5,"#c9e2f2"); glow(x+17,34,72,"rgba(160,205,240,.9)",.13); }
+  const grad=ctx.createLinearGradient(300,0,480,0);
+  grad.addColorStop(0,"rgba(0,0,0,0)"); grad.addColorStop(1,"rgba(0,0,0,.88)");
+  ctx.fillStyle=grad; ctx.fillRect(300,0,180,270);
+  if(step.effect==="roomPhone" && Math.sin(t/120)>0) text("鈴——",177,138,P.red,12);
+}
+function drawWei(x,y,dir,t,moving){
+  const bob=moving?Math.abs(Math.sin(t/95))*-2:Math.sin(t/650)*.7;
+  const leg=moving?Math.sin(t/95)*5:0;
+  ctx.save(); ctx.translate(Math.round(x),Math.round(y+bob));
+  ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(0,3,17,5,0,0,Math.PI*2); ctx.fill();
+  // flashlight cone
+  ctx.save(); ctx.globalAlpha=.16; ctx.fillStyle="#d9ecff"; ctx.beginPath();
+  if(dir==="right"){ctx.moveTo(17,-28);ctx.lineTo(92,-48);ctx.lineTo(92,-4);}
+  else if(dir==="left"){ctx.moveTo(-17,-28);ctx.lineTo(-92,-48);ctx.lineTo(-92,-4);}
+  else if(dir==="up"){ctx.moveTo(12,-34);ctx.lineTo(42,-104);ctx.lineTo(-18,-104);}
+  else {ctx.moveTo(15,-24);ctx.lineTo(52,28);ctx.lineTo(-8,28);}
+  ctx.closePath(); ctx.fill(); ctx.restore();
+  // legs and shoes
+  rect(-9,-24,7,21+leg,P.pants); rect(3,-24,7,21-leg,P.pants);
+  rect(-12,-4+leg,12,4,P.ink); rect(2,-4-leg,12,4,P.ink);
+  // torso / arms
+  rect(-13,-50,26,28,P.shirt); rect(-13,-50,4,28,P.shirtHi); rect(9,-50,4,28,"#182438");
+  rect(-18,-48,6,24,P.shirt); rect(12,-48,6,24,P.shirt);
+  rect(-18,-25,6,6,P.pale); rect(12,-25,6,6,P.pale);
+  if(dir!=="up"){ rect(5,-43,6,4,"#b8c7d6"); rect(-1,-48,2,22,"#101827"); }
+  // torch
+  const tx=dir==="left"?-25:17;
+  rect(tx,-29,10,7,"#111722"); rect(dir==="left"?tx-3:tx+9,-28,3,5,"#e2eef5");
+  // head
+  rect(-12,-76,24,27,P.pale); rect(8,-72,4,20,P.skinShadow);
+  // messy hair
+  ctx.fillStyle=P.hair; ctx.beginPath();
+  ctx.moveTo(-14,-62); ctx.lineTo(-15,-78); ctx.lineTo(-8,-84); ctx.lineTo(-5,-78);
+  ctx.lineTo(0,-87); ctx.lineTo(4,-79); ctx.lineTo(10,-86); ctx.lineTo(13,-78);
+  ctx.lineTo(16,-80); ctx.lineTo(14,-63); ctx.lineTo(9,-68); ctx.lineTo(5,-63);
+  ctx.lineTo(0,-69); ctx.lineTo(-5,-63); ctx.lineTo(-10,-68); ctx.closePath(); ctx.fill();
+  rect(-14,-66,4,12,P.hair); rect(10,-66,4,12,P.hair);
+  rect(-7,-81,2,2,P.hairHi); rect(5,-82,2,2,P.hairHi); rect(12,-74,2,2,P.hairHi);
+  if(dir==="down"){
+    rect(-8,-61,5,2,P.ink); rect(4,-61,5,2,P.ink);
+    rect(-7,-58,3,3,P.ink); rect(5,-58,3,3,P.ink);
+    rect(-8,-54,5,2,"#7a6969"); rect(4,-54,5,2,"#7a6969");
+    rect(-3,-50,6,1,P.skinShadow);
+  } else if(dir==="right"){
+    rect(4,-61,6,2,P.ink); rect(6,-58,3,3,P.ink); rect(4,-54,6,2,"#7a6969"); rect(11,-56,3,3,P.pale);
+  } else if(dir==="left"){
+    rect(-10,-61,6,2,P.ink); rect(-9,-58,3,3,P.ink); rect(-10,-54,6,2,"#7a6969"); rect(-14,-56,3,3,P.pale);
+  } else {
+    rect(-12,-72,24,22,P.hair); rect(-5,-84,2,2,P.hairHi); rect(7,-80,2,2,P.hairHi);
+  }
+  ctx.restore();
+}
+function vignette(){
+  const g=ctx.createRadialGradient(240,132,90,240,132,310);
+  g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.72)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,480,270);
+  ctx.save(); ctx.globalAlpha=.05;
+  for(let i=0;i<90;i++){ rect((i*73+performance.now()/90)%480,(i*41)%270,1,1,"#cfe6ff"); }
+  ctx.restore();
+}
+function beep(freq,dur=.16,type="sine",gain=.045,delay=0){
+  if(!soundOn || !audio) return;
+  const start=audio.currentTime+delay;
+  const osc=audio.createOscillator(), g=audio.createGain();
+  osc.type=type; osc.frequency.value=freq;
+  g.gain.setValueAtTime(gain,start); g.gain.exponentialRampToValueAtTime(.0001,start+dur);
+  osc.connect(g).connect(audio.destination); osc.start(start); osc.stop(start+dur+.02);
+}
+function playStepSound(step){
+  if(lastSoundStep===index) return; lastSoundStep=index;
+  if(step.effect==="chime"||step.effect==="finalChime"){beep(880,.35);beep(659,.45,"sine",.04,.18);}
+  if(step.effect==="phone"||step.effect==="roomPhone"){beep(1175,.12,"square",.018);beep(1175,.12,"square",.018,.18);}
+  if(step.effect==="breath"){beep(92,.8,"sine",.025);}
+}
+function setStep(i){
+  index=Math.max(0,Math.min(steps.length-1,i));
+  stepStart=performance.now(); lastSoundStep=-1;
+  const step=steps[index];
+  speakerEl.textContent=step.speaker;
+  speakerEl.className="speaker"+(step.danger?" danger":"");
+  counterEl.textContent=`${index+1} / ${steps.length}`;
+  progressEl.style.width=`${((index+1)/steps.length)*100}%`;
+  nextEl.textContent=index===steps.length-1?"↺":"▼";
+}
+function advance(){
+  if(index>=steps.length-1){ setStep(0); return; }
+  setStep(index+1);
+}
+function frame(now){
+  const step=steps[index];
+  const elapsed=paused ? pauseAt-stepStart : now-stepStart;
+  const progress=Math.min(1,elapsed/step.dur);
+  const prev=steps[Math.max(0,index-1)];
+  const moveP=prev.map===step.map ? Math.min(1,progress/.48) : 1;
+  const ease=1-Math.pow(1-moveP,3);
+  const x=prev.x+(step.x-prev.x)*ease;
+  const y=prev.y+(step.y-prev.y)*ease;
+  const moving=moveP<1 && (Math.abs(step.x-prev.x)>2 || Math.abs(step.y-prev.y)>2);
+
+  if(step.map==="guard") drawGuard(step,now,progress);
+  else if(step.map==="elevator") drawElevator(step,now,progress);
+  else drawCorridor(step,now,progress);
+  drawWei(x,y,step.dir,now,moving);
+  vignette();
+
+  const chars=Math.min(step.text.length,Math.floor(elapsed/55));
+  textEl.textContent=step.text.slice(0,chars);
+  playStepSound(step);
+  if(!paused && elapsed>=step.dur){
+    if(index<steps.length-1) setStep(index+1);
+    else { paused=true; pauseBtn.textContent="重播"; }
+  }
+  requestAnimationFrame(frame);
+}
+canvas.addEventListener("click",advance);
+document.getElementById("nextBtn").addEventListener("click",advance);
+document.getElementById("restartBtn").addEventListener("click",()=>{paused=false;pauseBtn.textContent="暫停";setStep(0);});
+pauseBtn.addEventListener("click",()=>{
+  if(index===steps.length-1 && paused){paused=false;pauseBtn.textContent="暫停";setStep(0);return;}
+  paused=!paused;
+  if(paused){pauseAt=performance.now();pauseBtn.textContent="繼續";}
+  else{stepStart+=performance.now()-pauseAt;pauseBtn.textContent="暫停";}
+});
+soundBtn.addEventListener("click",async()=>{
+  soundOn=!soundOn;
+  if(soundOn && !audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio && audio.state==="suspended") await audio.resume();
+  soundBtn.textContent=soundOn?"聲音：開":"聲音：關";
+  lastSoundStep=-1;
+});
+window.addEventListener("keydown",e=>{
+  if(e.code==="Space"||e.code==="ArrowRight"){e.preventDefault();advance();}
+});
+setStep(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

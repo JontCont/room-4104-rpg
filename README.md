@@ -22,6 +22,7 @@
 
 ### 目前內容
 
+- `index.html`：可直接開啟的第一幕網頁演出（自動播放／點畫面進下一句）
 - `docs/production-bible.md`：核心氣氛、主要場景與主角煒的設定
 - `docs/scene-01-elevator.md`：第一幕電梯場景骨架
 - `assets/characters/make_wei_pixel.py`：煒的四方向像素 sprite 產生器
@@ -60,6 +61,7 @@ production process does not need to be re-explained every time.
 
 ### Current contents
 
+- `index.html` - playable first-scene web performance (autoplay / click to advance)
 - `docs/production-bible.md` - core feeling, main locations, and Wei's design
 - `docs/scene-01-elevator.md` - first-scene elevator storyboard outline
 - `assets/characters/make_wei_pixel.py` - generator for Wei's four-direction
